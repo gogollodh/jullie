@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useCart, useNavigation, useToast } from '../context/ShopContext';
+import { useCart, useNavigation } from '../context/ShopContext';
 import { X, Trash2, ShoppingBag, ArrowRight, ShieldCheck, Tag } from 'lucide-react';
 import { handleImageError } from '../utils/imageFallback';
 
@@ -10,20 +10,19 @@ export const CartDrawer = () => {
     cart,
     updateQuantity,
     removeFromCart,
-    cartTotal
+    cartTotal,
+    appliedPromoCode,
+    discountRate,
+    discountAmount,
+    shippingFee,
+    grandTotal,
+    freeShippingThreshold,
+    applyPromoCode,
+    removePromoCode
   } = useCart();
   const { navigateTo } = useNavigation();
-  const { addToast } = useToast();
 
   const [promoCode, setPromoCode] = useState('');
-  const [discount, setDiscount] = useState(0);
-
-  const finalDiscountAmount = useMemo(() => cartTotal * discount, [cartTotal, discount]);
-  const shippingFee = useMemo(() => (cartTotal > 85 || cartTotal === 0 ? 0 : 9.99), [cartTotal]);
-  const grandTotal = useMemo(
-    () => cartTotal - finalDiscountAmount + shippingFee,
-    [cartTotal, finalDiscountAmount, shippingFee]
-  );
 
   const renderedCartItems = useMemo(() => {
     return cart.map((item, idx) => (
@@ -88,11 +87,8 @@ export const CartDrawer = () => {
 
   const handleApplyPromo = (e) => {
     e.preventDefault();
-    if (promoCode.trim().toUpperCase() === 'GREENHOUSE10') {
-      setDiscount(0.10);
-      addToast('10% Promo Code "GREENHOUSE10" applied! 🎉');
-    } else {
-      addToast('Invalid promo code. Try "GREENHOUSE10"', 'info');
+    if (applyPromoCode(promoCode)) {
+      setPromoCode('');
     }
   };
 
@@ -145,52 +141,76 @@ export const CartDrawer = () => {
           {cart.length > 0 && (
             <div className="p-6 bg-beige-100/90 border-t border-beige-200/80 space-y-4">
 
-              {/* Promo Code Input */}
-              <form onSubmit={handleApplyPromo} className="flex gap-2">
-                <div className="relative flex-1">
-                  <Tag className="w-4 h-4 text-forest-600 absolute left-3 top-3" />
-                  <input
-                    type="text"
-                    placeholder="Promo code (e.g. GREENHOUSE10)"
-                    value={promoCode}
-                    onChange={(e) => setPromoCode(e.target.value)}
-                    className="w-full bg-white border border-beige-300 rounded-xl pl-9 pr-3 py-2 text-xs text-charcoal-900 focus:outline-none focus:border-moss-600"
-                  />
+              {/* Promo Code Input / Applied State */}
+              {appliedPromoCode ? (
+                <div className="flex items-center justify-between bg-moss-100 border border-moss-300 rounded-xl px-3 py-2 text-xs text-forest-950">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <Tag className="w-3.5 h-3.5 text-moss-800 shrink-0" aria-hidden="true" />
+                    <span>{appliedPromoCode} applied ({Math.round(discountRate * 100)}% OFF)</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removePromoCode}
+                    aria-label={`Remove promo code ${appliedPromoCode}`}
+                    className="text-rose-800 hover:text-rose-950 font-semibold underline px-1.5 py-0.5 rounded focus:outline-none focus:ring-2 focus:ring-moss-700"
+                  >
+                    Remove
+                  </button>
                 </div>
-                <button
-                  type="submit"
-                  className="bg-forest-900 hover:bg-forest-800 text-beige-50 text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
-                >
-                  Apply
-                </button>
-              </form>
+              ) : (
+                <form onSubmit={handleApplyPromo} className="flex gap-2">
+                  <div className="relative flex-1">
+                    <label htmlFor="cart-promo-input" className="sr-only">
+                      Promo code
+                    </label>
+                    <Tag className="w-4 h-4 text-forest-700 absolute left-3 top-2.5" aria-hidden="true" />
+                    <input
+                      id="cart-promo-input"
+                      type="text"
+                      placeholder="Promo code (e.g. GREENHOUSE10)"
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value)}
+                      className="w-full bg-white border border-beige-300 rounded-xl pl-9 pr-3 py-2 text-xs text-charcoal-900 placeholder-charcoal-800/70 focus:outline-none focus:border-moss-700"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="bg-forest-900 hover:bg-forest-800 text-beige-50 text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
+                  >
+                    Apply
+                  </button>
+                </form>
+              )}
 
               {/* Order Calculations */}
               <div className="space-y-1.5 text-xs text-charcoal-800">
                 <div className="flex justify-between">
-                  <span className="text-charcoal-800/70">Subtotal</span>
-                  <span className="font-semibold">${cartTotal.toFixed(2)}</span>
+                  <span className="text-charcoal-800">Subtotal</span>
+                  <span className="font-semibold text-forest-950">${cartTotal.toFixed(2)}</span>
                 </div>
-                {discount > 0 && (
-                  <div className="flex justify-between text-moss-700 font-semibold">
-                    <span>Discount (10% OFF)</span>
-                    <span>-${finalDiscountAmount.toFixed(2)}</span>
+                {discountAmount > 0 && (
+                  <div className="flex justify-between text-moss-800 font-semibold">
+                    <span>Discount ({Math.round(discountRate * 100)}% OFF)</span>
+                    <span>-${discountAmount.toFixed(2)}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
-                  <span className="text-charcoal-800/70">Insulated Shipping</span>
-                  <span>{shippingFee === 0 ? <span className="text-moss-700 font-bold">FREE</span> : `$${shippingFee.toFixed(2)}`}</span>
+                  <span className="text-charcoal-800">Insulated Shipping</span>
+                  <span>{shippingFee === 0 ? <span className="text-moss-800 font-bold">FREE</span> : `$${shippingFee.toFixed(2)}`}</span>
                 </div>
                 <div className="flex justify-between text-sm font-bold pt-2 border-t border-beige-300 text-forest-950">
                   <span>Grand Total</span>
                   <span>${grandTotal.toFixed(2)}</span>
                 </div>
+                <p className="text-[11px] text-charcoal-800/80 pt-0.5">
+                  Tax included in item prices.
+                </p>
               </div>
 
               {/* Free Shipping Progress */}
-              {cartTotal < 85 && (
+              {cartTotal > 0 && cartTotal < freeShippingThreshold && (
                 <div className="bg-moss-100/80 p-2.5 rounded-xl border border-moss-200 text-[11px] text-moss-900 text-center font-medium">
-                  Add <b>${(85 - cartTotal).toFixed(2)}</b> more for complimentary insulated shipping!
+                  Add <b>${(freeShippingThreshold - cartTotal).toFixed(2)}</b> more for complimentary insulated shipping!
                 </div>
               )}
 

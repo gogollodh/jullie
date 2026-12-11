@@ -1,5 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 
+export const FREE_SHIPPING_THRESHOLD = 85;
+export const STANDARD_SHIPPING_FEE = 9.99;
+export const PROMO_CODES = {
+  GREENHOUSE10: { code: 'GREENHOUSE10', rate: 0.10, label: '10% OFF' }
+};
+
+const roundCurrency = (amount) => Math.round((amount + Number.EPSILON) * 100) / 100;
+
 // Context Definitions
 export const ToastContext = createContext(null);
 export const NavigationContext = createContext(null);
@@ -205,11 +213,36 @@ export const CartProvider = ({ children }) => {
       return [];
     }
   });
+  const [appliedPromoCode, setAppliedPromoCode] = useState(() => {
+    try {
+      const savedCart = localStorage.getItem('sapliing_cart');
+      const parsedCart = savedCart ? JSON.parse(savedCart) : [];
+      if (!Array.isArray(parsedCart) || parsedCart.length === 0) return null;
+      const savedPromo = localStorage.getItem('sapliing_promo');
+      return savedPromo && PROMO_CODES[savedPromo] ? savedPromo : null;
+    } catch (e) {
+      return null;
+    }
+  });
   const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
     localStorage.setItem('sapliing_cart', JSON.stringify(cart));
   }, [cart]);
+
+  useEffect(() => {
+    if (cart.length === 0 && appliedPromoCode !== null) {
+      setAppliedPromoCode(null);
+    }
+  }, [cart.length, appliedPromoCode]);
+
+  useEffect(() => {
+    if (appliedPromoCode) {
+      localStorage.setItem('sapliing_promo', appliedPromoCode);
+    } else {
+      localStorage.removeItem('sapliing_promo');
+    }
+  }, [appliedPromoCode]);
 
   const addToCart = useCallback((product, quantity = 1, customOptions = null) => {
     setCart((prevCart) => {
@@ -246,10 +279,47 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = useCallback(() => {
     setCart([]);
+    setAppliedPromoCode(null);
   }, []);
 
-  const cartTotal = useMemo(() => cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0), [cart]);
+  const applyPromoCode = useCallback((rawCode) => {
+    const normalized = typeof rawCode === 'string' ? rawCode.trim().toUpperCase() : '';
+    const matched = PROMO_CODES[normalized];
+    if (matched) {
+      setAppliedPromoCode(matched.code);
+      addToast(`10% Promo Code "${matched.code}" applied! 🎉`);
+      return true;
+    }
+    addToast('Invalid promo code. Try "GREENHOUSE10"', 'info');
+    return false;
+  }, [addToast]);
+
+  const removePromoCode = useCallback(() => {
+    setAppliedPromoCode(null);
+    addToast('Promo code removed', 'info');
+  }, [addToast]);
+
+  const cartTotal = useMemo(
+    () => roundCurrency(cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0)),
+    [cart]
+  );
   const cartItemCount = useMemo(() => cart.reduce((sum, item) => sum + item.quantity, 0), [cart]);
+  const discountRate = useMemo(
+    () => (appliedPromoCode && PROMO_CODES[appliedPromoCode] ? PROMO_CODES[appliedPromoCode].rate : 0),
+    [appliedPromoCode]
+  );
+  const discountAmount = useMemo(
+    () => roundCurrency(cartTotal * discountRate),
+    [cartTotal, discountRate]
+  );
+  const shippingFee = useMemo(
+    () => (cartTotal === 0 || cartTotal >= FREE_SHIPPING_THRESHOLD ? 0 : STANDARD_SHIPPING_FEE),
+    [cartTotal]
+  );
+  const grandTotal = useMemo(
+    () => roundCurrency(Math.max(0, cartTotal - discountAmount) + shippingFee),
+    [cartTotal, discountAmount, shippingFee]
+  );
 
   const value = useMemo(() => ({
     cart,
@@ -260,9 +330,33 @@ export const CartProvider = ({ children }) => {
     clearCart,
     cartTotal,
     cartItemCount,
+    appliedPromoCode,
+    discountRate,
+    discountAmount,
+    shippingFee,
+    grandTotal,
+    freeShippingThreshold: FREE_SHIPPING_THRESHOLD,
+    applyPromoCode,
+    removePromoCode,
     isCartOpen,
     setIsCartOpen
-  }), [cart, addToCart, removeFromCart, updateQuantity, clearCart, cartTotal, cartItemCount, isCartOpen]);
+  }), [
+    cart,
+    addToCart,
+    removeFromCart,
+    updateQuantity,
+    clearCart,
+    cartTotal,
+    cartItemCount,
+    appliedPromoCode,
+    discountRate,
+    discountAmount,
+    shippingFee,
+    grandTotal,
+    applyPromoCode,
+    removePromoCode,
+    isCartOpen
+  ]);
 
   return (
     <CartContext.Provider value={value}>
@@ -273,7 +367,15 @@ export const CartProvider = ({ children }) => {
 
 // 6. Catalog Provider
 export const CatalogProvider = ({ children }) => {
-  const { cart, clearCart } = useCart();
+  const {
+    cart,
+    cartTotal,
+    appliedPromoCode,
+    discountAmount,
+    shippingFee,
+    grandTotal,
+    clearCart
+  } = useCart();
   const { navigateTo } = useNavigation();
   const { addToast } = useToast();
 
@@ -288,7 +390,11 @@ export const CatalogProvider = ({ children }) => {
       items: [
         { name: 'Venus Flytrap "King Henry"', qty: 1, price: 34.00, image: 'https://images.unsplash.com/photo-1620127252536-03bdfcf6d5c3?auto=format&fit=crop&w=400&q=80' }
       ],
-      total: 39.50
+      subtotal: 34.00,
+      discountAmount: 0,
+      promoCode: null,
+      shippingFee: 9.99,
+      total: 43.99
     }
   ]);
 
@@ -305,6 +411,12 @@ export const CatalogProvider = ({ children }) => {
   }, [markAsViewed]);
 
   const placeOrder = useCallback((orderDetails) => {
+    const orderSubtotal = orderDetails.subtotal ?? cartTotal;
+    const orderDiscount = orderDetails.discountAmount ?? discountAmount;
+    const orderPromoCode = orderDetails.promoCode !== undefined ? orderDetails.promoCode : appliedPromoCode;
+    const orderShipping = orderDetails.shippingFee ?? shippingFee;
+    const orderTotal = orderDetails.total ?? grandTotal;
+
     setOrders((prev) => {
       const newOrder = {
         id: `SAP-${Math.floor(10000 + Math.random() * 90000)}`,
@@ -317,7 +429,11 @@ export const CatalogProvider = ({ children }) => {
           price: item.product.price,
           image: item.product.image
         })),
-        total: orderDetails.total,
+        subtotal: orderSubtotal,
+        discountAmount: orderDiscount,
+        promoCode: orderPromoCode,
+        shippingFee: orderShipping,
+        total: orderTotal,
         shippingAddress: orderDetails.address
       };
       return [newOrder, ...prev];
@@ -325,7 +441,7 @@ export const CatalogProvider = ({ children }) => {
     clearCart();
     navigateTo('account');
     addToast('Order successfully placed! Thank you for growing with us 🌱');
-  }, [cart, clearCart, navigateTo, addToast]);
+  }, [cart, cartTotal, appliedPromoCode, discountAmount, shippingFee, grandTotal, clearCart, navigateTo, addToast]);
 
   const value = useMemo(() => ({
     selectedProduct,
