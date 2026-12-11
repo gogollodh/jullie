@@ -1,9 +1,19 @@
 import React, { useState } from 'react';
 import { useCart, useCatalog, useNavigation } from '../context/ShopContext';
-import { ShieldCheck, Truck, CreditCard, Lock, ArrowLeft, CheckCircle2 } from 'lucide-react';
+import { ShieldCheck, Truck, CreditCard, Lock, ArrowLeft, Tag } from 'lucide-react';
 
 export const CheckoutPage = () => {
-  const { cart, cartTotal } = useCart();
+  const {
+    cart,
+    cartTotal,
+    appliedPromoCode,
+    discountRate,
+    discountAmount,
+    shippingFee,
+    grandTotal,
+    applyPromoCode,
+    removePromoCode
+  } = useCart();
   const { placeOrder } = useCatalog();
   const { navigateTo } = useNavigation();
 
@@ -17,17 +27,23 @@ export const CheckoutPage = () => {
     zip: '98101'
   });
 
-  const [paymentMethod, setPaymentMethod] = useState('card');
   const [cardNumber, setCardNumber] = useState('•••• •••• •••• 4242');
+  const [promoCode, setPromoCode] = useState('');
 
-  const shippingCost = cartTotal > 85 ? 0 : 9.99;
-  const tax = cartTotal * 0.08;
-  const total = cartTotal + shippingCost + tax;
+  const handleApplyPromo = () => {
+    if (applyPromoCode(promoCode)) {
+      setPromoCode('');
+    }
+  };
 
   const handleCompleteOrder = (e) => {
     e.preventDefault();
     placeOrder({
-      total,
+      subtotal: cartTotal,
+      discountAmount,
+      promoCode: appliedPromoCode,
+      shippingFee,
+      total: grandTotal,
       address: `${address.street}, ${address.city}, ${address.state} ${address.zip}`
     });
   };
@@ -198,23 +214,78 @@ export const CheckoutPage = () => {
               ))}
             </div>
 
-            <div className="space-y-2 text-xs border-t border-moss-900 pt-4 text-beige-200">
+            {/* Promo Code Control */}
+            <div className="border-t border-moss-900 pt-4">
+              {appliedPromoCode ? (
+                <div className="flex items-center justify-between bg-forest-900 border border-moss-700 rounded-xl px-3 py-2 text-xs text-beige-100">
+                  <div className="flex items-center gap-2 font-semibold">
+                    <Tag className="w-3.5 h-3.5 text-moss-300 shrink-0" aria-hidden="true" />
+                    <span>{appliedPromoCode} applied ({Math.round(discountRate * 100)}% OFF)</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={removePromoCode}
+                    aria-label={`Remove promo code ${appliedPromoCode}`}
+                    className="text-rose-300 hover:text-rose-200 font-semibold underline px-1.5 py-0.5 rounded focus:outline-none focus:ring-2 focus:ring-moss-400"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <div className="relative flex-1">
+                    <label htmlFor="checkout-promo-input" className="sr-only">
+                      Promo code
+                    </label>
+                    <Tag className="w-4 h-4 text-moss-300 absolute left-3 top-2.5" aria-hidden="true" />
+                    <input
+                      id="checkout-promo-input"
+                      type="text"
+                      placeholder="Promo code (e.g. GREENHOUSE10)"
+                      value={promoCode}
+                      onChange={(e) => setPromoCode(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleApplyPromo();
+                        }
+                      }}
+                      className="w-full bg-forest-900 border border-moss-700 rounded-xl pl-9 pr-3 py-2 text-xs text-beige-50 placeholder-beige-300/80 focus:outline-none focus:border-moss-400"
+                    />
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleApplyPromo}
+                    className="bg-moss-700 hover:bg-moss-600 text-beige-50 text-xs font-semibold px-4 py-2 rounded-xl transition-colors"
+                  >
+                    Apply
+                  </button>
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2 text-xs border-t border-moss-900 pt-4 text-beige-100">
               <div className="flex justify-between">
-                <span>Items Total</span>
-                <span>${cartTotal.toFixed(2)}</span>
+                <span>Subtotal</span>
+                <span className="font-semibold">${cartTotal.toFixed(2)}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="flex justify-between text-moss-300 font-semibold">
+                  <span>Discount ({Math.round(discountRate * 100)}% OFF)</span>
+                  <span>-${discountAmount.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span>Insulated Shipping</span>
-                <span>{shippingCost === 0 ? <span className="text-moss-400 font-bold">FREE</span> : `$${shippingCost.toFixed(2)}`}</span>
-              </div>
-              <div className="flex justify-between">
-                <span>Estimated Tax (8%)</span>
-                <span>${tax.toFixed(2)}</span>
+                <span>{shippingFee === 0 ? <span className="text-moss-300 font-bold">FREE</span> : `$${shippingFee.toFixed(2)}`}</span>
               </div>
               <div className="flex justify-between text-base font-bold text-beige-50 pt-2 border-t border-moss-800">
                 <span>Grand Total</span>
-                <span>${total.toFixed(2)}</span>
+                <span>${grandTotal.toFixed(2)}</span>
               </div>
+              <p className="text-[11px] text-beige-200 pt-0.5">
+                Tax included in item prices.
+              </p>
             </div>
 
             <button
@@ -222,7 +293,7 @@ export const CheckoutPage = () => {
               className="w-full bg-moss-700 hover:bg-moss-600 text-beige-50 font-bold py-4 rounded-xl transition-all shadow-xl flex items-center justify-center gap-2"
             >
               <ShieldCheck className="w-5 h-5" />
-              <span>Place Order (${total.toFixed(2)})</span>
+              <span>Place Order (${grandTotal.toFixed(2)})</span>
             </button>
 
             <div className="text-[10px] text-center text-moss-300/80">

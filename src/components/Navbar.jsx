@@ -34,11 +34,15 @@ export const Navbar = () => {
   return (
     <header className="sticky top-0 z-40 bg-forest-900/90 backdrop-blur-md text-beige-100 border-b border-moss-800/50 transition-all duration-300">
       {/* Top Banner */}
-      <div className="bg-forest-950 text-moss-300 text-xs py-1.5 px-4 text-center tracking-wider font-light flex items-center justify-center gap-2 border-b border-forest-800/40">
-        <Sparkles className="w-3.5 h-3.5 text-moss-400 animate-pulse" />
-        <span>Complementary Insulated Winter Botanical Shipping on orders over $85</span>
-        <span className="hidden sm:inline-block text-forest-600">|</span>
-        <span className="hidden sm:inline-block text-beige-300">Use code <b>GREENHOUSE10</b> for 10% off</span>
+      <div className="bg-forest-950 text-moss-300 text-[11px] sm:text-xs py-1.5 px-3 sm:px-4 text-center tracking-wider font-light flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 border-b border-forest-800/40">
+        <span className="inline-flex items-center gap-1.5">
+          <Sparkles className="w-3.5 h-3.5 text-moss-300 animate-pulse shrink-0" aria-hidden="true" />
+          <span>Complimentary Insulated Shipping on orders $85.00+</span>
+        </span>
+        <span className="hidden sm:inline-block text-moss-400" aria-hidden="true">|</span>
+        <span className="text-beige-100">
+          Use code <b className="font-semibold text-beige-50">GREENHOUSE10</b> for 10% off
+        </span>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

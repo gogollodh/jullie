@@ -46,26 +46,31 @@ export const AccountPage = () => {
               <p className="text-xs text-charcoal-800/70">No orders placed yet.</p>
             </div>
           ) : (
-            orders.map((order) => (
+            orders.map((order) => {
+              const subtotal = order.subtotal ?? order.items.reduce((sum, item) => sum + item.price * item.qty, 0);
+              const discountAmount = order.discountAmount ?? 0;
+              const shippingFee = order.shippingFee ?? Math.max(0, Number((order.total - (subtotal - discountAmount)).toFixed(2)));
+
+              return (
               <div key={order.id} className="bg-white p-6 sm:p-8 rounded-3xl border border-beige-200 shadow-sm space-y-6">
 
                 {/* Order Top Bar */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border-b border-beige-200 pb-4 text-xs">
                   <div>
-                    <span className="text-charcoal-800/60 block">Order ID</span>
+                    <span className="text-charcoal-800/70 block">Order ID</span>
                     <span className="font-serif text-base font-bold text-forest-950">{order.id}</span>
                   </div>
                   <div>
-                    <span className="text-charcoal-800/60 block">Date Placed</span>
+                    <span className="text-charcoal-800/70 block">Date Placed</span>
                     <span className="font-semibold text-charcoal-900">{order.date}</span>
                   </div>
                   <div>
-                    <span className="text-charcoal-800/60 block">Tracking Number</span>
+                    <span className="text-charcoal-800/70 block">Tracking Number</span>
                     <span className="font-mono text-moss-800 font-bold">{order.trackingNumber}</span>
                   </div>
                   <div>
-                    <span className="text-charcoal-800/60 block">Total</span>
-                    <span className="font-serif text-base font-bold text-forest-900">${order.total.toFixed(2)}</span>
+                    <span className="text-charcoal-800/70 block">Total</span>
+                    <span className="font-serif text-base font-bold text-forest-950">${order.total.toFixed(2)}</span>
                   </div>
                 </div>
 
@@ -75,7 +80,7 @@ export const AccountPage = () => {
                     <span className="flex items-center gap-1.5 text-moss-800">
                       <Truck className="w-4 h-4" /> Status: {order.status}
                     </span>
-                    <span className="text-[10px] text-charcoal-800/60">Estimated Delivery: Tomorrow by 2 PM</span>
+                    <span className="text-[10px] text-charcoal-800/70">Estimated Delivery: Tomorrow by 2 PM</span>
                   </div>
 
                   <div className="w-full bg-beige-300 h-2 rounded-full overflow-hidden">
@@ -99,15 +104,43 @@ export const AccountPage = () => {
                         <AccessibleImage src={item.image} alt={item.name} className="w-12 h-12 rounded-lg object-cover bg-beige-200 shrink-0" onError={handleImageError} />
                         <div className="text-xs">
                           <span className="font-bold text-forest-950 block">{item.name}</span>
-                          <span className="text-charcoal-800/60">Qty: {item.qty} • ${item.price.toFixed(2)}</span>
+                          <span className="text-charcoal-800/80">Qty: {item.qty} • ${item.price.toFixed(2)}</span>
                         </div>
                       </div>
                     ))}
                   </div>
                 </div>
 
+                {/* Itemized Order Summary */}
+                <div className="bg-beige-50 p-4 rounded-2xl border border-beige-200/80 space-y-1.5 text-xs text-charcoal-800">
+                  <div className="flex justify-between">
+                    <span>Subtotal</span>
+                    <span className="font-semibold text-forest-950">${subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>{order.promoCode ? `Discount (${order.promoCode})` : 'Discount'}</span>
+                    <span className={discountAmount > 0 ? 'font-semibold text-moss-800' : 'font-semibold text-forest-950'}>
+                      {discountAmount > 0 ? `-$${discountAmount.toFixed(2)}` : '$0.00'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Insulated Shipping</span>
+                    <span className={shippingFee === 0 ? 'font-bold text-moss-800' : 'font-semibold text-forest-950'}>
+                      {shippingFee === 0 ? 'FREE' : `$${shippingFee.toFixed(2)}`}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-sm font-bold text-forest-950 pt-2 border-t border-beige-300">
+                    <span>Order Total</span>
+                    <span>${order.total.toFixed(2)}</span>
+                  </div>
+                  <p className="text-[11px] text-charcoal-800/80 pt-0.5">
+                    Tax included in item prices.
+                  </p>
+                </div>
+
               </div>
-            ))
+              );
+            })
           )}
         </div>
 
