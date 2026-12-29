@@ -114,6 +114,11 @@ export const Footer = () => {
                 </button>
               </li>
               <li>
+                <button onClick={() => { setSelectedCategory('supplies'); navigateTo('shop'); }} className="hover:text-moss-300 transition-colors">
+                  Care & Craft Supplies
+                </button>
+              </li>
+              <li>
                 <button onClick={() => navigateTo('builder')} className="hover:text-moss-300 transition-colors">
                   Interactive Terrarium Builder
                 </button>
