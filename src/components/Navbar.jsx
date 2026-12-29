@@ -17,6 +17,7 @@ export const Navbar = () => {
     { label: 'Carnivorous Plants', page: 'shop', category: 'carnivorous' },
     { label: 'Terrariums', page: 'shop', category: 'terrarium' },
     { label: 'Exotic Plants', page: 'shop', category: 'exotic' },
+    { label: 'Care & Craft Supplies', page: 'shop', category: 'supplies' },
     { label: 'Terrarium Builder', page: 'builder' },
     { label: 'Plant Care', page: 'care' },
     { label: 'About', page: 'about' },
@@ -45,39 +46,39 @@ export const Navbar = () => {
         </span>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-20">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 h-16 sm:h-20">
 
           {/* Logo */}
-          <div className="flex items-center gap-3 cursor-pointer group" onClick={() => navigateTo('home')}>
-            <div className="p-2 rounded-lg bg-moss-900/80 border border-moss-700/50 group-hover:bg-moss-800 transition-colors">
-              <Leaf className="w-6 h-6 text-moss-400 group-hover:rotate-12 transition-transform duration-300" />
+          <div className="flex items-center gap-2 sm:gap-3 cursor-pointer group min-w-0 shrink" onClick={() => navigateTo('home')}>
+            <div className="p-1.5 sm:p-2 rounded-lg bg-moss-900/80 border border-moss-700/50 group-hover:bg-moss-800 transition-colors shrink-0">
+              <Leaf className="w-5 h-5 sm:w-6 sm:h-6 text-moss-400 group-hover:rotate-12 transition-transform duration-300" />
             </div>
-            <div>
-              <span className="font-serif text-2xl font-bold tracking-tight text-beige-50 block leading-none">
+            <div className="min-w-0">
+              <span className="font-serif text-lg sm:text-2xl font-bold tracking-tight text-beige-50 block leading-none whitespace-nowrap">
                 The Sapliing
               </span>
-              <span className="text-[10px] uppercase tracking-[0.2em] text-moss-300 font-light block mt-0.5">
+              <span className="text-[8px] sm:text-[10px] uppercase tracking-[0.08em] sm:tracking-[0.2em] text-moss-300 font-light block mt-0.5 truncate">
                 Exotic Botanical Lab
               </span>
             </div>
           </div>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden xl:flex items-center space-x-1 lg:space-x-4">
+          <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-2">
             {navLinks.map((link) => {
               const isActive = activePage === link.page && (!link.category || link.category === 'all');
               return (
                 <button
                   key={link.label}
                   onClick={() => handleLinkClick(link)}
-                  className={`px-3 py-2 text-sm font-medium transition-colors relative group ${
+                  className={`px-2 2xl:px-3 py-2 text-xs 2xl:text-sm font-medium whitespace-nowrap transition-colors relative group ${
                     isActive ? 'text-moss-300 font-semibold' : 'text-beige-200/90 hover:text-beige-50'
                   }`}
                 >
                   {link.label}
                   <span
-                    className={`absolute bottom-0 left-3 right-3 h-0.5 bg-moss-400 transform origin-left transition-transform duration-300 ${
+                    className={`absolute bottom-0 left-2 right-2 2xl:left-3 2xl:right-3 h-0.5 bg-moss-400 transform origin-left transition-transform duration-300 ${
                       isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
                     }`}
                   />
@@ -86,60 +87,38 @@ export const Navbar = () => {
             })}
           </nav>
 
-          {/* Actions: Search, Wishlist, Cart, Account, Mobile Hamburger */}
-          <div className="flex items-center gap-2 sm:gap-4">
+          {/* Actions: Search, Account, Wishlist, Cart, Mobile Hamburger */}
+          <div className="flex items-center gap-1 sm:gap-3 lg:gap-4 shrink-0">
             {/* Search Toggle */}
-            <div className="relative">
-              {searchOpen ? (
-                <div className="flex items-center bg-forest-950 border border-moss-700/60 rounded-full px-3 py-1">
-                  <Search className="w-4 h-4 text-moss-400 mr-2" />
-                  <input
-                    type="text"
-                    placeholder="Search flytraps, terrariums..."
-                    value={searchQuery}
-                    onChange={(e) => {
-                      setSearchQuery(e.target.value);
-                      if (activePage !== 'shop') navigateTo('shop');
-                    }}
-                    className="bg-transparent text-xs text-beige-100 placeholder-forest-400 focus:outline-none w-36 sm:w-48"
-                    autoFocus
-                  />
-                  <button onClick={() => setSearchOpen(false)} className="text-forest-400 hover:text-beige-100 ml-1">
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={() => {
-                    setSearchOpen(true);
-                    if (activePage !== 'shop') navigateTo('shop');
-                  }}
-                  className="p-2 text-beige-200 hover:text-beige-50 hover:bg-forest-800/50 rounded-full transition-colors"
-                  aria-label="Search"
-                >
-                  <Search className="w-5 h-5" />
-                </button>
-              )}
-            </div>
+            <button
+              onClick={() => setSearchOpen((prev) => !prev)}
+              className={`p-1.5 sm:p-2 rounded-full transition-colors ${
+                searchOpen ? 'text-moss-300 bg-forest-800' : 'text-beige-200 hover:text-beige-50 hover:bg-forest-800/50'
+              }`}
+              aria-label="Search"
+              aria-expanded={searchOpen}
+            >
+              {searchOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Search className="w-4 h-4 sm:w-5 sm:h-5" />}
+            </button>
 
             {/* Account Icon */}
             <button
               onClick={() => navigateTo('account')}
-              className={`p-2 rounded-full transition-colors ${
+              className={`p-1.5 sm:p-2 rounded-full transition-colors ${
                 activePage === 'account' ? 'text-moss-300 bg-forest-800' : 'text-beige-200 hover:text-beige-50 hover:bg-forest-800/50'
               }`}
               title="Customer Account"
             >
-              <User className="w-5 h-5" />
+              <User className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
 
             {/* Wishlist Icon */}
             <button
               onClick={() => setIsWishlistOpen(true)}
-              className="p-2 text-beige-200 hover:text-beige-50 hover:bg-forest-800/50 rounded-full transition-colors relative"
+              className="p-1.5 sm:p-2 text-beige-200 hover:text-beige-50 hover:bg-forest-800/50 rounded-full transition-colors relative"
               aria-label="Wishlist"
             >
-              <Heart className="w-5 h-5" />
+              <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
               {wishlist.length > 0 && (
                 <span className="absolute -top-1 -right-1 bg-moss-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
                   {wishlist.length}
@@ -150,10 +129,10 @@ export const Navbar = () => {
             {/* Cart Icon */}
             <button
               onClick={() => setIsCartOpen(true)}
-              className="flex items-center gap-2 bg-moss-800/80 hover:bg-moss-700 text-beige-50 px-3.5 py-2 rounded-full border border-moss-600/50 transition-all shadow-sm"
+              className="flex items-center gap-1.5 sm:gap-2 bg-moss-800/80 hover:bg-moss-700 text-beige-50 px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-full border border-moss-600/50 transition-all shadow-sm"
               aria-label="Cart"
             >
-              <ShoppingBag className="w-4 h-4 text-moss-300" />
+              <ShoppingBag className="w-4 h-4 text-moss-300 shrink-0" />
               <span className="text-xs font-semibold hidden sm:inline-block">Cart</span>
               <span className="bg-moss-500 text-forest-950 font-bold text-xs px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
                 {cartItemCount}
@@ -163,14 +142,43 @@ export const Navbar = () => {
             {/* Mobile menu trigger */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="xl:hidden p-2 text-beige-200 hover:text-beige-50 rounded-lg hover:bg-forest-800/50"
+              className="xl:hidden p-1.5 sm:p-2 text-beige-200 hover:text-beige-50 rounded-lg hover:bg-forest-800/50"
               aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
             </button>
           </div>
         </div>
       </div>
+
+      {/* Dedicated Search Row */}
+      {searchOpen && (
+        <div className="border-t border-moss-800/50 bg-forest-950/95">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5">
+            <div className="flex items-center bg-forest-900 border border-moss-700/60 rounded-full px-3.5 py-2 w-full sm:max-w-xl sm:mx-auto">
+              <Search className="w-4 h-4 text-moss-400 mr-2 shrink-0" />
+              <input
+                type="text"
+                placeholder="Search flytraps, terrariums..."
+                value={searchQuery}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  if (activePage !== 'shop') navigateTo('shop');
+                }}
+                className="bg-transparent text-xs sm:text-sm text-beige-100 placeholder-forest-400 focus:outline-none w-full min-w-0"
+                autoFocus
+              />
+              <button
+                onClick={() => setSearchOpen(false)}
+                className="text-forest-400 hover:text-beige-100 ml-2 shrink-0"
+                aria-label="Close search"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (

@@ -103,7 +103,7 @@ export const ProductDetailModal = () => {
                 </h1>
 
                 {/* Rating & Stock */}
-                <div className="flex items-center gap-4 text-xs mb-4">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs mb-4">
                   <div className="flex items-center gap-1 text-amber-600 font-semibold">
                     <Star className="w-4 h-4 fill-amber-500 text-amber-500" />
                     <span>{product.rating}</span>
@@ -131,47 +131,47 @@ export const ProductDetailModal = () => {
 
                 {/* Specs Pill Grid */}
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 p-4 rounded-2xl bg-beige-100/80 border border-beige-200/80 mb-6 text-xs">
-                  <div className="flex items-center gap-2">
-                    <Gauge className="w-4 h-4 text-moss-700 shrink-0" />
-                    <div>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Gauge className="w-4 h-4 text-moss-700 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] text-charcoal-800/50 block">Difficulty</span>
-                      <span className="font-semibold">{product.difficulty}</span>
+                      <span className="font-semibold block break-words leading-snug">{product.difficulty}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Sun className="w-4 h-4 text-amber-600 shrink-0" />
-                    <div>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Sun className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] text-charcoal-800/50 block">Light</span>
-                      <span className="font-semibold truncate">{product.light}</span>
+                      <span className="font-semibold block break-words leading-snug">{product.light}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Droplets className="w-4 h-4 text-blue-600 shrink-0" />
-                    <div>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Droplets className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] text-charcoal-800/50 block">Water</span>
-                      <span className="font-semibold truncate">{product.water}</span>
+                      <span className="font-semibold block break-words leading-snug">{product.water}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Thermometer className="w-4 h-4 text-rose-600 shrink-0" />
-                    <div>
+                  <div className="flex items-start gap-2 min-w-0">
+                    <Thermometer className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] text-charcoal-800/50 block">Temperature</span>
-                      <span className="font-semibold">{product.temperature}</span>
+                      <span className="font-semibold block break-words leading-snug">{product.temperature}</span>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2 col-span-2 sm:col-span-2">
-                    <Sparkles className="w-4 h-4 text-moss-700 shrink-0" />
-                    <div>
+                  <div className="flex items-start gap-2 col-span-2 sm:col-span-2 min-w-0">
+                    <Sparkles className="w-4 h-4 text-moss-700 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
                       <span className="text-[10px] text-charcoal-800/50 block">Substrate</span>
-                      <span className="font-semibold">{product.substrate}</span>
+                      <span className="font-semibold block break-words leading-snug">{product.substrate}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Quantity & CTA Buttons */}
                 <div className="space-y-3">
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center border border-beige-300 rounded-xl bg-white overflow-hidden">
+                  <div className="flex flex-wrap sm:flex-nowrap items-center gap-3 sm:gap-4">
+                    <div className="order-1 flex items-center border border-beige-300 rounded-xl bg-white overflow-hidden shrink-0">
                       <button
                         onClick={() => setQty(Math.max(1, qty - 1))}
                         className="px-3 py-2 text-sm text-charcoal-800 hover:bg-beige-100 font-bold"
@@ -191,15 +191,15 @@ export const ProductDetailModal = () => {
 
                     <button
                       onClick={() => addToCart(product, qty)}
-                      className="flex-1 bg-moss-800 hover:bg-moss-700 text-beige-50 font-semibold py-3.5 px-6 rounded-xl transition-all shadow-md flex items-center justify-center gap-2"
+                      className="order-3 sm:order-2 basis-full sm:basis-auto sm:flex-1 bg-moss-800 hover:bg-moss-700 text-beige-50 font-semibold py-3.5 px-6 rounded-xl transition-all shadow-md flex items-center justify-center gap-2 whitespace-nowrap"
                     >
-                      <ShoppingBag className="w-4 h-4" />
+                      <ShoppingBag className="w-4 h-4 shrink-0" />
                       <span>Add to Cart — ${(product.price * qty).toFixed(2)}</span>
                     </button>
 
                     <button
                       onClick={() => toggleWishlist(product)}
-                      className={`p-3.5 rounded-xl border transition-colors ${
+                      className={`order-2 sm:order-3 ml-auto sm:ml-0 p-3.5 rounded-xl border transition-colors shrink-0 ${
                         isWishlisted
                           ? 'bg-rose-500 text-white border-rose-500'
                           : 'border-beige-300 text-charcoal-800 hover:bg-beige-200'
@@ -238,7 +238,7 @@ export const ProductDetailModal = () => {
 
           {/* Bottom Tabs Section: Care Instructions, FAQs, Shipping, Reviews */}
           <div className="mt-12 pt-8 border-t border-beige-200">
-            <div className="flex border-b border-beige-300 gap-6 text-sm font-semibold mb-6 overflow-x-auto">
+            <div className="flex flex-wrap border-b border-beige-300 gap-x-6 gap-y-2 text-sm font-semibold mb-6">
               <button
                 onClick={() => setActiveTab('care')}
                 className={`pb-3 transition-colors flex items-center gap-2 whitespace-nowrap border-b-2 ${
